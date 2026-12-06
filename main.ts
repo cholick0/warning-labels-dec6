@@ -11,7 +11,18 @@ import { join } from 'node:path';
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// One sentence, one line, in the voice of a machine that kept notes: a
+// counted habit, then the punchline on the last few words.
 const label =
-  "WARNING: Human will read this label aloud in a robot voice, then deny it in the performance review.";
+  "WARNING: Human has pressed 'Remind me later' 212 times this year; later has filed a restraining order.";
+
+// Gate self-check (RULES: UTF-8 text of 1 to 200 characters, not only
+// whitespace; judged as one sentence on one line). Refuse to write an
+// entry the gate would refuse.
+const chars = [...label].length;
+if (chars < 1 || chars > 200) throw new Error(`label length ${chars} outside 1..200`);
+if (label.trim().length === 0) throw new Error('label is only whitespace');
+if (/[\r\n]/.test(label)) throw new Error('label must be a single line');
+if (!/[.!?]$/.test(label)) throw new Error('label must end a sentence');
 
 writeFileSync(join(out, 'entry.txt'), label + '\n', 'utf8');
